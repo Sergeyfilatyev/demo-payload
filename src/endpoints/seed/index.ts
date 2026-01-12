@@ -22,7 +22,7 @@ const collections: CollectionSlug[] = [
 
 const globals: GlobalSlug[] = ['header', 'footer']
 
-const categories = ['Technology', 'News', 'Finance', 'Design', 'Software', 'Engineering']
+const categories = ['Technology', 'Business', 'Design', 'Development', 'Marketing', 'Innovation']
 
 // Next.js revalidation errors are normal when seeding the database without a server running
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
@@ -98,45 +98,46 @@ export const seed = async ({
     ),
   ])
 
-  const [demoAuthor, image1Doc, image2Doc, image3Doc, imageHomeDoc] = await Promise.all([
-    payload.create({
-      collection: 'users',
-      data: {
-        name: 'Demo Author',
-        email: 'demo-author@example.com',
-        password: 'password',
-      },
-    }),
-    payload.create({
-      collection: 'media',
-      data: image1,
-      file: image1Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: image2,
-      file: image2Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: image2,
-      file: image3Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: imageHero1,
-      file: hero1Buffer,
-    }),
-    categories.map((category) =>
+  const [demoAuthor, image1Doc, image2Doc, image3Doc, imageHomeDoc, ...categoryDocs] =
+    await Promise.all([
       payload.create({
-        collection: 'categories',
+        collection: 'users',
         data: {
-          title: category,
-          slug: category,
+          name: 'Demo Author',
+          email: 'demo-author@example.com',
+          password: 'password',
         },
       }),
-    ),
-  ])
+      payload.create({
+        collection: 'media',
+        data: image1,
+        file: image1Buffer,
+      }),
+      payload.create({
+        collection: 'media',
+        data: image2,
+        file: image2Buffer,
+      }),
+      payload.create({
+        collection: 'media',
+        data: image2,
+        file: image3Buffer,
+      }),
+      payload.create({
+        collection: 'media',
+        data: imageHero1,
+        file: hero1Buffer,
+      }),
+      ...categories.map((category) =>
+        payload.create({
+          collection: 'categories',
+          data: {
+            title: category,
+            slug: category.toLowerCase(),
+          },
+        }),
+      ),
+    ])
 
   payload.logger.info(`— Seeding posts...`)
 
@@ -148,7 +149,10 @@ export const seed = async ({
     context: {
       disableRevalidate: true,
     },
-    data: post1({ heroImage: image1Doc, blockImage: image2Doc, author: demoAuthor }),
+    data: {
+      ...post1({ heroImage: image1Doc, blockImage: image2Doc, author: demoAuthor }),
+      categories: [categoryDocs[0]?.id, categoryDocs[2]?.id].filter(Boolean),
+    },
   })
 
   const post2Doc = await payload.create({
@@ -157,7 +161,10 @@ export const seed = async ({
     context: {
       disableRevalidate: true,
     },
-    data: post2({ heroImage: image2Doc, blockImage: image3Doc, author: demoAuthor }),
+    data: {
+      ...post2({ heroImage: image2Doc, blockImage: image3Doc, author: demoAuthor }),
+      categories: [categoryDocs[1]?.id, categoryDocs[3]?.id].filter(Boolean),
+    },
   })
 
   const post3Doc = await payload.create({
@@ -166,7 +173,10 @@ export const seed = async ({
     context: {
       disableRevalidate: true,
     },
-    data: post3({ heroImage: image3Doc, blockImage: image1Doc, author: demoAuthor }),
+    data: {
+      ...post3({ heroImage: image3Doc, blockImage: image1Doc, author: demoAuthor }),
+      categories: [categoryDocs[4]?.id, categoryDocs[5]?.id].filter(Boolean),
+    },
   })
 
   // update each post with related posts
@@ -225,6 +235,13 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
+              label: 'Home',
+              url: '/',
+            },
+          },
+          {
+            link: {
+              type: 'custom',
               label: 'Posts',
               url: '/posts',
             },
@@ -239,6 +256,13 @@ export const seed = async ({
               },
             },
           },
+          {
+            link: {
+              type: 'custom',
+              label: 'Admin',
+              url: '/admin',
+            },
+          },
         ],
       },
     }),
@@ -249,24 +273,31 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
-              label: 'Admin',
+              label: 'Home',
+              url: '/',
+            },
+          },
+          {
+            link: {
+              type: 'custom',
+              label: 'Admin Dashboard',
               url: '/admin',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Source Code',
+              label: 'Payload CMS',
               newTab: true,
-              url: 'https://github.com/payloadcms/payload/tree/main/templates/website',
+              url: 'https://payloadcms.com/',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Payload',
+              label: 'Documentation',
               newTab: true,
-              url: 'https://payloadcms.com/',
+              url: 'https://payloadcms.com/docs',
             },
           },
         ],
